@@ -44,7 +44,24 @@ export default function AssociationMeetingsPage() {
 		}
 	}
 
-	useEffect(() => { void load(); }, [calendarId]);
+	useEffect(() => {
+		void Promise.all([authFetch("/api/calendar/association"), authFetch("/api/calendar/meetings")]).then(async ([calendarResponse, meetingResponse]) => {
+			if (calendarResponse.ok) {
+				const data = await calendarResponse.json() as { calendars: Calendar[] };
+				setCalendars(data.calendars ?? []);
+				const nextId = calendarId || data.calendars[0]?.id || "";
+				if (nextId) {
+					setCalendarId(nextId);
+					const membersResponse = await authFetch(`/api/calendar/association/${nextId}`);
+					if (membersResponse.ok) setMembers(((await membersResponse.json()) as { members: Member[] }).members ?? []);
+				}
+			}
+			if (meetingResponse.ok) {
+				const data = await meetingResponse.json() as { meetings: Meeting[] };
+				setMeetings(data.meetings ?? []);
+			}
+		});
+	}, [calendarId]);
 
 	async function createCalendar() {
 		await authFetch("/api/calendar/association", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ name: t("calendar.association") }) });
@@ -76,9 +93,13 @@ export default function AssociationMeetingsPage() {
 	}
 
 	return (
-		<div className="mx-auto max-w-4xl space-y-6 p-6">
-			<PageHeader title={t("calendar.association")} description={t("calendar.meetingsHelp")} />
-			<p className="text-sm"><a className="text-accent" href="/calendar">{t("account.calendar")}</a></p>
+		<div className="flex h-full min-h-0 flex-col md:pr-4">
+			<div className="flex min-h-0 flex-1 flex-col overflow-y-auto rounded-t-3xl bg-surface">
+			<div className="flex min-h-[4.25rem] shrink-0 items-center border-b border-line px-5 py-3">
+				<h1 className="text-xl font-normal text-fg max-md:text-lg">{t("calendar.association")}</h1>
+			</div>
+			<div className="mx-auto w-full max-w-5xl space-y-6 px-5 py-6">
+			<PageHeader title={t("calendar.association")} description={t("calendar.meetingsHelp")} className="mb-0 mt-0" />
 			{calendars.length === 0 && user?.role === "admin" && <Button type="button" onClick={() => void createCalendar()}>{t("calendar.createAssociation")}</Button>}
 			{user?.role === "admin" && calendarId && (
 				<Panel className="space-y-2 p-4">
@@ -130,6 +151,8 @@ export default function AssociationMeetingsPage() {
 					</div>
 				</Panel>
 			))}
+			</div>
+			</div>
 		</div>
 	);
 }

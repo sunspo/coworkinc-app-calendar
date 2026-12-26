@@ -7,7 +7,7 @@ import { definePlugin, type CalendarServiceV1 } from "@mailflare/plugin-sdk";
  */
 export default definePlugin({
 	id: "app-calendar",
-	version: "1.0.3-capri.1",
+	version: "1.0.3-capri.2",
 	mailflare: ">=0.5.0",
 	name: "Calendar",
 	description: "Calendar, invitations, feeds and reminders.",
