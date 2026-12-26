@@ -1,6 +1,6 @@
 {
 	"name": "@mailflare/plugin-app-calendar",
-	"version": "1.0.2",
+	"version": "1.0.3-capri.1",
 	"private": true,
 	"type": "module",
 	"exports": {
@@ -17,7 +17,9 @@
 		"requires": {},
 		"uses": {
 			"app-email": "^1.0.0",
-			"app-calls": "^1.0.0"
+			"app-calls": "^1.0.0",
+			"app-drive": "^1.0.0",
+			"app-membership": "^1.0.0"
 		},
 		"mailflare": ">=0.5.0",
 		"capabilities": [],
@@ -26,7 +28,10 @@
 			"calendar_events",
 			"calendar_invite_tombstones",
 			"calendar_occurrence_responses",
-			"dav_calendar_objects"
+			"dav_calendar_objects",
+			"association_calendars",
+			"association_calendar_members",
+			"calendar_meetings"
 		],
 		"app": {
 			"href": "/calendar",
@@ -40,12 +45,13 @@
 				"agent/calendar-confirmation"
 			],
 			"pages": [
-				"/calendar"
+				"/calendar",
+				"/calendar/meetings"
 			]
 		},
 		"sdk": "^1.0.0",
 		"isolated": true,
-		"repository": "coworkinc/plugin-app-calendar"
+		"repository": "sunspo/coworkinc-app-calendar"
 	},
 	"dependencies": {
 		"@mailflare/plugin-sdk": "*"

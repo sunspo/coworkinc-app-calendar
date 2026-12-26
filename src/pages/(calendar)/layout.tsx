@@ -55,6 +55,7 @@ export default function CalendarLayout({ children }: { children: React.ReactNode
                   <header className="flex h-16 w-full shrink-0 items-center gap-3 pr-4 text-sm max-md:h-auto max-md:flex-wrap max-md:gap-x-2 max-md:gap-y-2 max-md:pb-2 max-md:pr-2 max-md:pt-1">
                     <MobileMenuButton className="ml-1" />
                     <CalendarLogoBlock />
+                    <a className="text-sm text-accent" href="/calendar/meetings">{t("calendar.association")}</a>
                     <div className="min-w-0 flex-1 basis-0 md:hidden" />
                     <div className="flex min-w-0 flex-1 items-center gap-3 md:overflow-x-auto max-md:contents">
                       <div id="calendar-header-slot" className="flex min-w-0 flex-1 items-center md:min-w-max max-md:order-last max-md:basis-full max-md:pl-3 max-md:empty:hidden" />

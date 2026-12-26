@@ -31,7 +31,23 @@ async function getHandler(request: Request) {
 	if (!range) return NextResponse.json({ error: "Enter a valid calendar range with the end after the start" }, { status: 400 });
 	const { start, end } = range;
 	const db = getDb(env);
-	const events = await db.select().from(calendarEvents).where(and(eq(calendarEvents.userId, user.id), lt(calendarEvents.startsAt, end), or(gte(calendarEvents.endsAt, start), ne(calendarEvents.repeat, "none")))).orderBy(calendarEvents.startsAt);
+	const personal = await db.select().from(calendarEvents).where(and(eq(calendarEvents.userId, user.id), lt(calendarEvents.startsAt, end), or(gte(calendarEvents.endsAt, start), ne(calendarEvents.repeat, "none")))).orderBy(calendarEvents.startsAt);
+	let association: typeof personal = [];
+	try {
+		const { calendarMeetings } = await import("@mailflare/plugin-sdk/host/db/schema");
+		const { listAssociationCalendarsForUser } = await import("../../../system/lib/calendar/association-access");
+		const calendars = await listAssociationCalendarsForUser(db, user);
+		const calendarIds = new Set(calendars.map((calendar) => calendar.id));
+		if (calendarIds.size) {
+			const meetings = await db.select().from(calendarMeetings);
+			const eventIds = meetings.filter((meeting) => calendarIds.has(meeting.calendarId)).map((meeting) => meeting.eventId);
+			if (eventIds.length) {
+				const extra = await db.select().from(calendarEvents).where(and(inArray(calendarEvents.id, eventIds), lt(calendarEvents.startsAt, end), or(gte(calendarEvents.endsAt, start), ne(calendarEvents.repeat, "none"))));
+				association = extra.filter((event) => event.userId !== user.id);
+			}
+		}
+	} catch { /* association tables may not exist yet */ }
+	const events = [...personal, ...association].sort((a, b) => a.startsAt.getTime() - b.startsAt.getTime());
 	// Additive occurrence data for the expanders: moved/extra occurrences and per-occurrence guest replies.
 	const overrides: Record<string, Array<{ occurrenceMs: number; startsAt: Date; endsAt: Date }>> = {};
 	const occurrenceResponses: Record<string, Array<{ occurrenceMs: number; guest: string; status: string }>> = {};

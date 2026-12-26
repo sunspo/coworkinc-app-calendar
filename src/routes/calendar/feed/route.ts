@@ -24,8 +24,14 @@ async function getHandler(request: Request) {
 	const denied = calendarAccessError(key.user);
 	if (denied) return denied;
 	const events = await getDb(env).select().from(calendarEvents).where(eq(calendarEvents.userId, key.user.id)).orderBy(calendarEvents.startsAt);
+	let associationIds = new Set<string>();
+	try {
+		const { calendarMeetings } = await import("@mailflare/plugin-sdk/host/db/schema");
+		associationIds = new Set((await getDb(env).select({ eventId: calendarMeetings.eventId }).from(calendarMeetings)).map((row) => row.eventId));
+	} catch { /* association tables may not exist yet */ }
 	// Invitations still waiting for an answer, and declined or cancelled events, are not on the calendar, so other apps do not see them.
-	const visible = events.filter((event) => !isOffCalendarResponse(event.responseStatus)).map((event) => ({ ...event, repeat: event.repeat }));
+	// Association meetings stay off the public feed: anyone with the personal subscription URL could otherwise read them.
+	const visible = events.filter((event) => !isOffCalendarResponse(event.responseStatus) && !associationIds.has(event.id)).map((event) => ({ ...event, repeat: event.repeat }));
 	const overrides = new Map<string, FeedOccurrenceOverride[]>();
 	if (visible.length) {
 		for (const chunk of chunkIds(visible.map((event) => event.id))) {
