@@ -8,6 +8,8 @@ import * as r6 from "./routes/calendar/association/route";
 import * as r7 from "./routes/calendar/association/[id]/route";
 import * as r8 from "./routes/calendar/meetings/route";
 import * as r9 from "./routes/calendar/meetings/[eventId]/route";
+import * as r10 from "./routes/calendar/meetings/[eventId]/agenda/route";
+import * as r11 from "./routes/calendar/meetings/[eventId]/agenda/[itemId]/route";
 
 /** Route handlers by the path they answer under /api, picked up by the build's generated app registry. */
 export default {
@@ -21,4 +23,6 @@ export default {
 	"calendar/association/[id]": r7,
 	"calendar/meetings": r8,
 	"calendar/meetings/[eventId]": r9,
+	"calendar/meetings/[eventId]/agenda": r10,
+	"calendar/meetings/[eventId]/agenda/[itemId]": r11,
 };
